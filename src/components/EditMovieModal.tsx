@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Movie, ScoreCategory } from "@/lib/types";
+import { todayISO } from "@/lib/constants";
 import Modal from "@/components/Modal";
 import ScoreSelect from "@/components/ScoreSelect";
 import CoverSearchModal from "@/components/CoverSearchModal";
@@ -14,7 +15,9 @@ interface EditMovieModalProps {
   onClose: () => void;
   movie: Movie | null;
   categories: ScoreCategory[];
-  onSaved: () => void;
+  /** Receives the inserted row when a new movie was added. */
+  onSaved: (created?: Movie) => void;
+  /** Tier to preselect when adding a movie straight into the tier list. */
   initialScoreId?: number | null;
 }
 
@@ -35,7 +38,7 @@ export default function EditMovieModal({
 
   useEffect(() => {
     if (!open) return;
-    const today = new Date().toISOString().split("T")[0];
+    const today = todayISO();
     setFormName(movie?.name ?? "");
     setFormPicture(movie?.picture ?? "");
     setFormScore(movie ? movie.score_id : (initialScoreId ?? null));
@@ -53,13 +56,15 @@ export default function EditMovieModal({
         watch_date: /^\d{4}-\d{2}-\d{2}$/.test(formWatchDate) ? formWatchDate : null,
         score_id: formScore,
       };
+      let created: Movie | undefined;
       if (movie) {
         await supabase.from("movies").update(payload).eq("id", movie.id);
       } else {
-        await supabase.from("movies").insert(payload);
+        const { data } = await supabase.from("movies").insert(payload).select().single();
+        created = data ?? undefined;
       }
       onClose();
-      onSaved();
+      onSaved(created);
     } finally {
       setSaving(false);
     }

@@ -85,15 +85,22 @@ export default function CoverSearchModal({
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="modal-panel glass-strong rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+    <div
+      className="modal-backdrop fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="modal-panel glass-strong rounded-t-3xl sm:rounded-3xl w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[85dvh] flex flex-col overflow-hidden"
+      >
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/70">
           <h2 className="text-lg font-semibold text-slate-900">
             Search {type === "games" ? "Game" : "Movie"} Covers
           </h2>
           <button
             onClick={onClose}
-            className="btn btn-glass w-8 h-8"
+            className="btn btn-glass w-9 h-9 shrink-0"
             aria-label="Close"
           >
             <CloseIcon size={16} />
@@ -120,13 +127,13 @@ export default function CoverSearchModal({
           </form>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5">
           {loading ? (
             <p className="text-slate-500 text-center py-8">Searching…</p>
           ) : results.length === 0 && searched ? (
             <p className="text-slate-500 text-center py-8">No covers found.</p>
           ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 min-[400px]:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
               {results.map((item) => (
                 <button
                   key={item.id}
@@ -154,7 +161,7 @@ export default function CoverSearchModal({
         </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 px-5 py-3 border-t border-white/70">
+          <div className="flex items-center justify-center gap-3 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/70">
             <button
               onClick={() => search(query, page - 1)}
               disabled={page <= 1 || loading}

@@ -25,19 +25,27 @@ export default function Modal({ open, onClose, title, children }: ModalProps) {
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
-      <div className="modal-panel glass-strong w-full sm:max-w-md max-h-screen sm:max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-t-3xl sm:rounded-3xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/70">
-          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+    <div
+      className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="modal-panel glass-strong w-full sm:max-w-md max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl sm:rounded-3xl"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 border-b border-white/70 bg-[#f8fbff]">
+          <h2 className="text-lg font-semibold text-slate-900 truncate">{title}</h2>
           <button
             onClick={onClose}
-            className="btn btn-glass w-8 h-8"
+            className="btn btn-glass w-9 h-9 shrink-0"
             aria-label="Close"
           >
             <CloseIcon size={16} />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </div>
   );

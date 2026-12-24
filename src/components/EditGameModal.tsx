@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Game, ScoreCategory } from "@/lib/types";
+import { todayISO } from "@/lib/constants";
 import Modal from "@/components/Modal";
 import ScoreSelect from "@/components/ScoreSelect";
 import CoverSearchModal from "@/components/CoverSearchModal";
@@ -14,7 +15,9 @@ interface EditGameModalProps {
   onClose: () => void;
   game: Game | null;
   categories: ScoreCategory[];
-  onSaved: () => void;
+  /** Receives the inserted row when a new game was added. */
+  onSaved: (created?: Game) => void;
+  /** Tier to preselect when adding a game straight into the tier list. */
   initialScoreId?: number | null;
 }
 
@@ -37,12 +40,13 @@ export default function EditGameModal({
 
   useEffect(() => {
     if (!open) return;
-    const today = new Date().toISOString().split("T")[0];
+    const today = todayISO();
     setFormName(game?.name ?? "");
     setFormPicture(game?.picture ?? "");
     setFormScore(game ? game.score_id : (initialScoreId ?? null));
     setFormStartDate(game?.start_date ?? today);
-    setFormFinishDate(game?.finish_date ?? "");
+    // A game placed in a tier counts as finished, so adding one straight into a tier starts with today.
+    setFormFinishDate(game ? (game.finish_date ?? "") : initialScoreId != null ? today : "");
     setFormLeft(game?.left ?? false);
   }, [open, game, initialScoreId]);
 
@@ -59,13 +63,15 @@ export default function EditGameModal({
         left: formLeft,
         score_id: formScore,
       };
+      let created: Game | undefined;
       if (game) {
         await supabase.from("games").update(payload).eq("id", game.id);
       } else {
-        await supabase.from("games").insert(payload);
+        const { data } = await supabase.from("games").insert(payload).select().single();
+        created = data ?? undefined;
       }
       onClose();
-      onSaved();
+      onSaved(created);
     } finally {
       setSaving(false);
     }
@@ -134,8 +140,8 @@ export default function EditGameModal({
             </div>
             <ProxyImageWarning url={formPicture} />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
+          <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-4">
+            <div className="min-w-0">
               <label className="label-glass">Start Date</label>
               <input
                 type="date"
@@ -144,7 +150,7 @@ export default function EditGameModal({
                 className="input-glass"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="label-glass">Finish Date</label>
               <input
                 type="date"
@@ -154,16 +160,22 @@ export default function EditGameModal({
               />
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <label htmlFor="game-left" className="flex items-center gap-2 py-1 w-fit text-sm text-slate-600">
             <input
               type="checkbox"
               id="game-left"
               checked={formLeft}
-              onChange={(e) => setFormLeft(e.target.checked)}
-              className="w-4 h-4 accent-blue-600"
+              onChange={(e) => {
+                const left = e.target.checked;
+                setFormLeft(left);
+                // An unfinished game has no end date; a new game going into a tier gets today back.
+                if (left) setFormFinishDate("");
+                else if (!game && formScore !== null && !formFinishDate) setFormFinishDate(todayISO());
+              }}
+              className="w-5 h-5 accent-blue-600"
             />
-            <label htmlFor="game-left" className="text-sm text-slate-600">Left unfinished</label>
-          </div>
+            Left unfinished
+          </label>
           <div>
             <label className="label-glass">Score</label>
             <ScoreSelect categories={categories} value={formScore} onChange={setFormScore} />

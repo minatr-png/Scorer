@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { Game, ScoreCategory } from "@/lib/types";
-import { formatDate } from "@/lib/constants";
+import { formatDate, todayISO } from "@/lib/constants";
 import ScoreBadge from "@/components/ScoreBadge";
 import SortButtons from "@/components/SortButtons";
 import EditGameModal from "@/components/EditGameModal";
@@ -78,23 +78,22 @@ export default function GamesPage() {
   }
 
   async function handleFinish(id: string) {
-    const today = new Date().toISOString().split("T")[0];
-    await supabase.from("games").update({ finish_date: today, left: false }).eq("id", id);
+    await supabase.from("games").update({ finish_date: todayISO(), left: false }).eq("id", id);
     fetchGames();
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="flex items-center text-3xl font-bold tracking-tight">
-          <span className="inline-grid place-items-center w-10 h-10 mr-3 align-middle rounded-2xl bg-gradient-to-b from-blue-400 to-blue-600 text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.6),inset_0_1px_0_rgba(255,255,255,0.6)]">
+    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+      <div className="flex items-center justify-between gap-3 mb-6">
+        <h1 className="flex items-center min-w-0 text-2xl sm:text-3xl font-bold tracking-tight">
+          <span className="inline-grid shrink-0 place-items-center w-10 h-10 mr-3 align-middle rounded-2xl bg-gradient-to-b from-blue-400 to-blue-600 text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.6),inset_0_1px_0_rgba(255,255,255,0.6)]">
             <GamepadIcon size={20} />
           </span>
           <span className="text-gradient">Games</span>
         </h1>
         <button
           onClick={openAdd}
-          className="btn btn-primary px-5 py-2.5 text-sm"
+          className="btn btn-primary shrink-0 px-4 sm:px-5 py-2.5 text-sm"
         >
           <PlusIcon size={16} /> Add Game
         </button>
@@ -130,7 +129,7 @@ export default function GamesPage() {
           {sortedGames.map((game) => (
             <div
               key={game.id}
-              className="glass glass-hover rounded-3xl flex gap-4 p-3 sm:p-4"
+              className="glass glass-hover rounded-3xl flex gap-3 sm:gap-4 p-3 sm:p-4"
             >
               {game.picture ? (
                 <img
@@ -145,7 +144,7 @@ export default function GamesPage() {
               )}
               <div className="flex-1 min-w-0 py-1">
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <h3 className="font-semibold text-slate-900 text-lg leading-tight truncate">
+                  <h3 className="font-semibold text-slate-900 text-base sm:text-lg leading-tight line-clamp-2 break-words">
                     {game.name}
                   </h3>
                   <ScoreBadge score={game.score_categories} />
@@ -157,7 +156,7 @@ export default function GamesPage() {
                     <p className="flex items-center gap-1.5 text-rose-600 font-medium"><AlertIcon size={14} /> Left unfinished</p>
                   )}
                 </div>
-                <div className="flex gap-2 mt-3">
+                <div className="flex flex-wrap gap-2 mt-3">
                   {!game.finish_date && (
                     <button
                       onClick={() => handleFinish(game.id)}

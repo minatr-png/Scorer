@@ -73,17 +73,17 @@ export default function MoviesPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="flex items-center text-3xl font-bold tracking-tight">
-          <span className="inline-grid place-items-center w-10 h-10 mr-3 align-middle rounded-2xl bg-gradient-to-b from-blue-400 to-blue-600 text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.6),inset_0_1px_0_rgba(255,255,255,0.6)]">
+    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+      <div className="flex items-center justify-between gap-3 mb-6">
+        <h1 className="flex items-center min-w-0 text-2xl sm:text-3xl font-bold tracking-tight">
+          <span className="inline-grid shrink-0 place-items-center w-10 h-10 mr-3 align-middle rounded-2xl bg-gradient-to-b from-blue-400 to-blue-600 text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.6),inset_0_1px_0_rgba(255,255,255,0.6)]">
             <FilmIcon size={20} />
           </span>
           <span className="text-gradient">Movies</span>
         </h1>
         <button
           onClick={openAdd}
-          className="btn btn-primary px-5 py-2.5 text-sm"
+          className="btn btn-primary shrink-0 px-4 sm:px-5 py-2.5 text-sm"
         >
           <PlusIcon size={16} /> Add Movie
         </button>
@@ -118,7 +118,7 @@ export default function MoviesPage() {
           {sortedMovies.map((movie) => (
             <div
               key={movie.id}
-              className="glass glass-hover rounded-3xl flex gap-4 p-3 sm:p-4"
+              className="glass glass-hover rounded-3xl flex gap-3 sm:gap-4 p-3 sm:p-4"
             >
               {movie.picture ? (
                 <img
@@ -133,7 +133,7 @@ export default function MoviesPage() {
               )}
               <div className="flex-1 min-w-0 py-1">
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <h3 className="font-semibold text-slate-900 text-lg leading-tight truncate">
+                  <h3 className="font-semibold text-slate-900 text-base sm:text-lg leading-tight line-clamp-2 break-words">
                     {movie.name}
                   </h3>
                   <ScoreBadge score={movie.score_categories} />
@@ -141,7 +141,7 @@ export default function MoviesPage() {
                 <p className="text-sm text-slate-500">
                   Watched: {formatDate(movie.watch_date)}
                 </p>
-                <div className="flex gap-2 mt-3">
+                <div className="flex flex-wrap gap-2 mt-3">
                   <button
                     onClick={() => openEdit(movie)}
                     className="btn btn-glass text-xs px-3.5 py-1.5"

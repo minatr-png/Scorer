@@ -24,6 +24,13 @@ export const SCORE_HEX: Record<string, string> = {
   Platinum: "#cffafe",
 };
 
+/** Today's date as YYYY-MM-DD in the user's local timezone (toISOString would give the UTC day). */
+export function todayISO(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function formatDate(dateStr: string | null): string {
   if (!dateStr) return "—";
   return new Date(dateStr).toLocaleDateString("en-GB", {

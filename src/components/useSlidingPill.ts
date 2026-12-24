@@ -21,7 +21,8 @@ export function useSlidingPill(activeKey: string | null) {
       const target = activeKey
         ? container.querySelector<HTMLElement>(`[data-pill-key="${CSS.escape(activeKey)}"]`)
         : null;
-      if (!target) {
+      // A hidden target (display:none on this breakpoint) has no box to slide to.
+      if (!target || target.offsetWidth === 0) {
         pill.style.opacity = "0";
         placed.current = false;
         return;
