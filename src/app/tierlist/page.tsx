@@ -5,8 +5,8 @@ import { toPng } from "html-to-image";
 import { supabase } from "@/lib/supabase";
 import { Game, Movie, ScoreCategory } from "@/lib/types";
 import { SCORE_HEX, todayISO } from "@/lib/constants";
-import EditGameModal from "@/components/EditGameModal";
-import EditMovieModal from "@/components/EditMovieModal";
+import EditGameModal, { type GameEditor } from "@/components/EditGameModal";
+import EditMovieModal, { type MovieEditor } from "@/components/EditMovieModal";
 import { DownloadIcon, FilmIcon, GamepadIcon, PlusIcon, TrophyIcon } from "@/components/Icons";
 import { useSlidingPill } from "@/components/useSlidingPill";
 import { useTierDrag } from "@/components/useTierDrag";
@@ -68,14 +68,8 @@ export default function TierListPage() {
   const tierRef = useRef<HTMLDivElement>(null);
   const { containerRef: modeRef, pillRef: modePillRef } = useSlidingPill(mode);
 
-  // Edit modal state
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingGame, setEditingGame] = useState<Game | null>(null);
-  const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
-
-  // Create modal state (Add button, or double-click on a tier label)
-  const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [createCategoryId, setCreateCategoryId] = useState<number | null>(null);
+  const gameEditor = useRef<GameEditor>(null);
+  const movieEditor = useRef<MovieEditor>(null);
 
   const fetchData = useCallback(async () => {
     const [catRes, gameRes, movieRes] = await Promise.all([
@@ -135,16 +129,16 @@ export default function TierListPage() {
   function openEditItem(itemId: string) {
     if (mode === "games") {
       const found = games.find((g) => g.id === itemId);
-      if (found) { setEditingGame(found); setEditModalOpen(true); }
+      if (found) gameEditor.current?.open(found);
     } else {
       const found = movies.find((m) => m.id === itemId);
-      if (found) { setEditingMovie(found); setEditModalOpen(true); }
+      if (found) movieEditor.current?.open(found);
     }
   }
 
   function openCreateModal(categoryId: number | null) {
-    setCreateCategoryId(categoryId);
-    setCreateModalOpen(true);
+    const editor = mode === "games" ? gameEditor : movieEditor;
+    editor.current?.open(null, categoryId);
   }
 
   // A new item dated outside the selected year would vanish from view, so jump to its year.
@@ -354,36 +348,14 @@ export default function TierListPage() {
       )}
 
       <EditGameModal
-        open={editModalOpen && mode === "games"}
-        onClose={() => { setEditModalOpen(false); setEditingGame(null); }}
-        game={editingGame}
-        categories={categories}
-        onSaved={fetchData}
-      />
-      <EditMovieModal
-        open={editModalOpen && mode === "movies"}
-        onClose={() => { setEditModalOpen(false); setEditingMovie(null); }}
-        movie={editingMovie}
-        categories={categories}
-        onSaved={fetchData}
-      />
-
-      {/* Create modals (Add button: unrated; double-click on a tier label: that tier) */}
-      <EditGameModal
-        open={createModalOpen && mode === "games"}
-        onClose={() => { setCreateModalOpen(false); setCreateCategoryId(null); }}
-        game={null}
+        ref={gameEditor}
         categories={categories}
         onSaved={(created) => handleCreated(created?.start_date)}
-        initialScoreId={createCategoryId}
       />
       <EditMovieModal
-        open={createModalOpen && mode === "movies"}
-        onClose={() => { setCreateModalOpen(false); setCreateCategoryId(null); }}
-        movie={null}
+        ref={movieEditor}
         categories={categories}
         onSaved={(created) => handleCreated(created?.watch_date)}
-        initialScoreId={createCategoryId}
       />
     </div>
   );

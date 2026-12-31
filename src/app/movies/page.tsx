@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { Movie, ScoreCategory } from "@/lib/types";
 import { formatDate } from "@/lib/constants";
 import ScoreBadge from "@/components/ScoreBadge";
 import SortButtons from "@/components/SortButtons";
-import EditMovieModal from "@/components/EditMovieModal";
+import EditMovieModal, { type MovieEditor } from "@/components/EditMovieModal";
 import { FilmIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/Icons";
 
 type MovieSort = "watch_date" | "score";
@@ -17,8 +17,7 @@ export default function MoviesPage() {
   const [sortBy, setSortBy] = useState<MovieSort>("watch_date");
   const [sortAsc, setSortAsc] = useState(false);
   const [filterName, setFilterName] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
+  const editor = useRef<MovieEditor>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchCategories = useCallback(async () => {
@@ -57,13 +56,11 @@ export default function MoviesPage() {
   );
 
   function openAdd() {
-    setEditingMovie(null);
-    setModalOpen(true);
+    editor.current?.open(null);
   }
 
   function openEdit(movie: Movie) {
-    setEditingMovie(movie);
-    setModalOpen(true);
+    editor.current?.open(movie);
   }
 
   async function handleDelete(id: string) {
@@ -162,9 +159,7 @@ export default function MoviesPage() {
       )}
 
       <EditMovieModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        movie={editingMovie}
+        ref={editor}
         categories={categories}
         onSaved={fetchMovies}
       />

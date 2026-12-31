@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useImperativeHandle, useState, type Ref } from "react";
 import { supabase } from "@/lib/supabase";
 import { Game, ScoreCategory } from "@/lib/types";
 import { todayISO } from "@/lib/constants";
@@ -10,25 +10,24 @@ import CoverSearchModal from "@/components/CoverSearchModal";
 import ProxyImageWarning from "@/components/ProxyImageWarning";
 import { ImageIcon, SearchIcon } from "@/components/Icons";
 
+export interface GameEditor {
+  open: (game: Game | null, initialScoreId?: number | null) => void;
+}
+
 interface EditGameModalProps {
-  open: boolean;
-  onClose: () => void;
-  game: Game | null;
+  ref: Ref<GameEditor>;
   categories: ScoreCategory[];
   /** Receives the inserted row when a new game was added. */
   onSaved: (created?: Game) => void;
-  /** Tier to preselect when adding a game straight into the tier list. */
-  initialScoreId?: number | null;
 }
 
 export default function EditGameModal({
-  open,
-  onClose,
-  game,
+  ref,
   categories,
   onSaved,
-  initialScoreId,
 }: EditGameModalProps) {
+  const [open, setOpen] = useState(false);
+  const [game, setGame] = useState<Game | null>(null);
   const [formName, setFormName] = useState("");
   const [formPicture, setFormPicture] = useState("");
   const [formScore, setFormScore] = useState<number | null>(null);
@@ -38,17 +37,25 @@ export default function EditGameModal({
   const [coverModalOpen, setCoverModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const today = todayISO();
-    setFormName(game?.name ?? "");
-    setFormPicture(game?.picture ?? "");
-    setFormScore(game ? game.score_id : (initialScoreId ?? null));
-    setFormStartDate(game?.start_date ?? today);
-    // A game placed in a tier counts as finished, so adding one straight into a tier starts with today.
-    setFormFinishDate(game ? (game.finish_date ?? "") : initialScoreId != null ? today : "");
-    setFormLeft(game?.left ?? false);
-  }, [open, game, initialScoreId]);
+  useImperativeHandle(ref, () => ({
+    open(game, initialScoreId) {
+      setGame(game);
+      const today = todayISO();
+      setFormName(game?.name ?? "");
+      setFormPicture(game?.picture ?? "");
+      setFormScore(game ? game.score_id : (initialScoreId ?? null));
+      setFormStartDate(game?.start_date ?? today);
+      // A game placed in a tier counts as finished, so adding one straight into a tier starts with today.
+      setFormFinishDate(game ? (game.finish_date ?? "") : initialScoreId != null ? today : "");
+      setFormLeft(game?.left ?? false);
+      setOpen(true);
+    },
+  }), []);
+
+  function onClose() {
+    setCoverModalOpen(false);
+    setOpen(false);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

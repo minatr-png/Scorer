@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { Game, ScoreCategory } from "@/lib/types";
 import { formatDate, todayISO } from "@/lib/constants";
 import ScoreBadge from "@/components/ScoreBadge";
 import SortButtons from "@/components/SortButtons";
-import EditGameModal from "@/components/EditGameModal";
+import EditGameModal, { type GameEditor } from "@/components/EditGameModal";
 import { AlertIcon, CheckIcon, GamepadIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/Icons";
 
 type GameSort = "start_date" | "finish_date" | "score";
@@ -17,8 +17,7 @@ export default function GamesPage() {
   const [sortBy, setSortBy] = useState<GameSort>("start_date");
   const [sortAsc, setSortAsc] = useState(false);
   const [filterName, setFilterName] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingGame, setEditingGame] = useState<Game | null>(null);
+  const editor = useRef<GameEditor>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchCategories = useCallback(async () => {
@@ -62,13 +61,11 @@ export default function GamesPage() {
   );
 
   function openAdd() {
-    setEditingGame(null);
-    setModalOpen(true);
+    editor.current?.open(null);
   }
 
   function openEdit(game: Game) {
-    setEditingGame(game);
-    setModalOpen(true);
+    editor.current?.open(game);
   }
 
   async function handleDelete(id: string) {
@@ -185,9 +182,7 @@ export default function GamesPage() {
       )}
 
       <EditGameModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        game={editingGame}
+        ref={editor}
         categories={categories}
         onSaved={fetchGames}
       />

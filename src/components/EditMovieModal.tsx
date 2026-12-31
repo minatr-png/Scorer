@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useImperativeHandle, useState, type Ref } from "react";
 import { supabase } from "@/lib/supabase";
 import { Movie, ScoreCategory } from "@/lib/types";
 import { todayISO } from "@/lib/constants";
@@ -10,25 +10,24 @@ import CoverSearchModal from "@/components/CoverSearchModal";
 import ProxyImageWarning from "@/components/ProxyImageWarning";
 import { ImageIcon, SearchIcon } from "@/components/Icons";
 
+export interface MovieEditor {
+  open: (movie: Movie | null, initialScoreId?: number | null) => void;
+}
+
 interface EditMovieModalProps {
-  open: boolean;
-  onClose: () => void;
-  movie: Movie | null;
+  ref: Ref<MovieEditor>;
   categories: ScoreCategory[];
   /** Receives the inserted row when a new movie was added. */
   onSaved: (created?: Movie) => void;
-  /** Tier to preselect when adding a movie straight into the tier list. */
-  initialScoreId?: number | null;
 }
 
 export default function EditMovieModal({
-  open,
-  onClose,
-  movie,
+  ref,
   categories,
   onSaved,
-  initialScoreId,
 }: EditMovieModalProps) {
+  const [open, setOpen] = useState(false);
+  const [movie, setMovie] = useState<Movie | null>(null);
   const [formName, setFormName] = useState("");
   const [formPicture, setFormPicture] = useState("");
   const [formScore, setFormScore] = useState<number | null>(null);
@@ -36,14 +35,22 @@ export default function EditMovieModal({
   const [coverModalOpen, setCoverModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const today = todayISO();
-    setFormName(movie?.name ?? "");
-    setFormPicture(movie?.picture ?? "");
-    setFormScore(movie ? movie.score_id : (initialScoreId ?? null));
-    setFormWatchDate(movie?.watch_date ?? today);
-  }, [open, movie, initialScoreId]);
+  useImperativeHandle(ref, () => ({
+    open(movie, initialScoreId) {
+      setMovie(movie);
+      const today = todayISO();
+      setFormName(movie?.name ?? "");
+      setFormPicture(movie?.picture ?? "");
+      setFormScore(movie ? movie.score_id : (initialScoreId ?? null));
+      setFormWatchDate(movie?.watch_date ?? today);
+      setOpen(true);
+    },
+  }), []);
+
+  function onClose() {
+    setCoverModalOpen(false);
+    setOpen(false);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
